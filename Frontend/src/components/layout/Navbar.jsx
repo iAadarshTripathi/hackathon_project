@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { Shield, Menu, X, ArrowRight } from 'lucide-react';
+import { Shield, Menu, X, ArrowRight, UserCircle, LogOut } from 'lucide-react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import MotionButton from '../ui/motion-button';
+import { useAuth } from '../../context/AuthContext';
 
 export const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, isAuthenticated, logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const links = [
@@ -63,16 +65,39 @@ export const Navbar = () => {
 
           {/* Desktop Actions */}
           <div className="hidden md:flex items-center gap-2 shrink-0">
-            <MotionButton 
-              label="Login" 
-              onClick={() => navigate('/login')}
-              classes="w-32 h-9" 
-            />
-            <MotionButton 
-              label="Live Demo" 
-              onClick={() => navigate('/dashboard')}
-              classes="w-36 h-9" 
-            />
+            {isAuthenticated ? (
+              <div className="flex items-center gap-3">
+                <button 
+                  onClick={() => navigate('/dashboard')}
+                  className="flex items-center gap-2 pl-2 pr-4 py-1 bg-slate-50 border border-slate-200 rounded-xl hover:bg-slate-100 transition-all group"
+                >
+                  {user?.avatar ? (
+                    <img src={user.avatar} className="size-7 rounded-lg border border-white" alt="Avatar" />
+                  ) : (
+                    <UserCircle size={20} className="text-slate-400" />
+                  )}
+                  <span className="text-[12px] font-bold text-slate-700">{user?.username || 'Investigator'}</span>
+                </button>
+                <MotionButton 
+                  label="Session Dashboard" 
+                  onClick={() => navigate('/dashboard')}
+                  classes="w-36 h-9" 
+                />
+              </div>
+            ) : (
+              <>
+                <MotionButton 
+                  label="Login" 
+                  onClick={() => navigate('/login')}
+                  classes="w-32 h-9" 
+                />
+                <MotionButton 
+                  label="Live Demo" 
+                  onClick={() => navigate('/dashboard')}
+                  classes="w-36 h-9" 
+                />
+              </>
+            )}
           </div>
 
           {/* Mobile Hamburger */}
@@ -118,16 +143,36 @@ export const Navbar = () => {
                 ))}
               </div>
               <div className="border-t border-slate-100 mt-2 pt-4 space-y-4">
-                <MotionButton 
-                  label="Login" 
-                  onClick={() => { navigate('/login'); setMobileOpen(false); }}
-                  classes="w-full h-11" 
-                />
-                <MotionButton 
-                  label="Live Demo" 
-                  onClick={() => { navigate('/dashboard'); setMobileOpen(false); }}
-                  classes="w-full h-11" 
-                />
+                {isAuthenticated ? (
+                  <>
+                    <div className="flex items-center gap-3 px-4 py-2 bg-slate-50 rounded-xl">
+                       {user?.avatar ? (
+                        <img src={user.avatar} className="size-8 rounded-lg" alt="Avatar" />
+                      ) : (
+                        <UserCircle size={24} className="text-slate-400" />
+                      )}
+                      <span className="text-sm font-bold text-slate-700">{user?.username}</span>
+                    </div>
+                    <MotionButton 
+                      label="Session Dashboard" 
+                      onClick={() => { navigate('/dashboard'); setMobileOpen(false); }}
+                      classes="w-full h-11" 
+                    />
+                  </>
+                ) : (
+                  <>
+                    <MotionButton 
+                      label="Login" 
+                      onClick={() => { navigate('/login'); setMobileOpen(false); }}
+                      classes="w-full h-11" 
+                    />
+                    <MotionButton 
+                      label="Live Demo" 
+                      onClick={() => { navigate('/dashboard'); setMobileOpen(false); }}
+                      classes="w-full h-11" 
+                    />
+                  </>
+                )}
               </div>
             </motion.div>
           )}
